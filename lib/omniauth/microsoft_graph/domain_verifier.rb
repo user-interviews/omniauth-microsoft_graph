@@ -19,8 +19,11 @@ module OmniAuth
       end
 
       def initialize(auth_hash, access_token, options)
-        @email_domain = auth_hash['info']['email']&.split('@')&.last
-        @upn_domain = auth_hash['extra']['raw_info']['userPrincipalName']&.split('@')&.last
+        raw_info = auth_hash['extra']['raw_info'] || {}
+        effective_email = auth_hash['info']['email'] || raw_info['userPrincipalName']
+
+        @email_domain = effective_email&.split('@')&.last
+        @upn_domain = raw_info['userPrincipalName']&.split('@')&.last
         @access_token = access_token
         @id_token = access_token.params['id_token']
         @skip_verification = options[:skip_domain_verification]
@@ -37,9 +40,10 @@ module OmniAuth
         # This means while it's not suitable for consistently identifying a user
         # (the domain might change), it is suitable for verifying membership in
         # a given domain.
-        return true if email_domain.casecmp?(upn_domain) ||
-          skip_verification == true ||
-          (skip_verification.is_a?(Array) && skip_verification.include?(email_domain)) ||
+        return true if skip_verification == true ||
+          email_domain&.casecmp?(upn_domain) ||
+          (email_domain && skip_verification.is_a?(Array) &&
+            skip_verification.include?(email_domain)) ||
           domain_verified_jwt_claim
         raise DomainVerificationError, verification_error_message
       end

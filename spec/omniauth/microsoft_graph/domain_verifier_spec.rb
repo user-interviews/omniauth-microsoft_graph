@@ -35,7 +35,22 @@ RSpec.describe OmniAuth::MicrosoftGraph::DomainVerifier do
       it { is_expected.to be_truthy }
     end
 
+    context 'when email is missing and userPrincipalName is present' do
+      let(:email) { nil }
+      let(:upn) { 'bar@example.com' }
+
+      it { is_expected.to be_truthy }
+    end
+
     context 'when domain validation is disabled' do
+      let(:options) { super().merge(skip_domain_verification: true) }
+
+      it { is_expected.to be_truthy }
+    end
+
+    context 'when domain validation is disabled and email is missing' do
+      let(:email) { nil }
+      let(:upn) { nil }
       let(:options) { super().merge(skip_domain_verification: true) }
 
       it { is_expected.to be_truthy }
@@ -110,6 +125,17 @@ RSpec.describe OmniAuth::MicrosoftGraph::DomainVerifier do
     end
 
     context 'when all verification strategies fail' do
+      before { allow(access_token).to receive(:get).and_raise(::OAuth2::Error.new('whoops')) }
+
+      it 'raises a DomainVerificationError' do
+        expect { result }.to raise_error OmniAuth::MicrosoftGraph::DomainVerificationError
+      end
+    end
+
+    context 'when email and userPrincipalName are missing' do
+      let(:email) { nil }
+      let(:upn) { nil }
+
       before { allow(access_token).to receive(:get).and_raise(::OAuth2::Error.new('whoops')) }
 
       it 'raises a DomainVerificationError' do
