@@ -23,6 +23,7 @@ Gem::Specification.new do |spec|
   spec.add_runtime_dependency 'omniauth-oauth2', '~> 1.8', '< 2.0'
   spec.add_development_dependency "sinatra", '~> 4.1'
   spec.add_development_dependency "rake", '~> 12.3.3', '>= 12.3.3'
+  spec.add_development_dependency "ostruct"
   spec.add_development_dependency 'rspec', '~> 3.6'
   spec.add_development_dependency "mocha", '~> 0'
 end
