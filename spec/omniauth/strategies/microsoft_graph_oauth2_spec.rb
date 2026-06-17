@@ -280,6 +280,16 @@ describe OmniAuth::Strategies::MicrosoftGraph do
       end
     end
 
+    context 'when mail is missing and userPrincipalName is present' do
+      let(:response_hash) do
+        { mail: nil, userPrincipalName: 'something@domain.invalid' }
+      end
+
+      it 'falls back to the userPrincipalName' do
+        expect(subject.info['email']).to eq('something@domain.invalid')
+      end
+    end
+
     context 'when email verification fails' do
       let(:response_hash) { { mail: 'something@domain.invalid' } }
       let(:error) { OmniAuth::MicrosoftGraph::DomainVerificationError.new }
